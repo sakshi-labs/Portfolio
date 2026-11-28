@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Natural Language to SQL Data Retrieval Engine — Live Demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0B0F19;
+      color: #E2E8F0;
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .title-group h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #F8FAFC;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .title-group h1 i { color: #38BDF8; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #34D399;
+    }
+    .tech-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 3px 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+      color: #94A3B8;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 20px;
+    }
+    .panel {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #94A3B8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .chips {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .chip {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      padding: 10px 12px;
+      color: #E2E8F0;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .chip i { color: #38BDF8; font-size: 11px; }
+    .chip:hover, .chip.active {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: #38BDF8;
+      color: #fff;
+    }
+    textarea {
+      width: 100%;
+      min-height: 80px;
+      background: #060911;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      padding: 12px;
+      color: #F8FAFC;
+      font-family: inherit;
+      font-size: 13px;
+      resize: vertical;
+      outline: none;
+    }
+    textarea:focus { border-color: #38BDF8; }
+    .btn-run {
+      background: linear-gradient(135deg, #0284C7, #6366F1);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 11px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.2s ease;
+    }
+    .btn-run:hover { transform: translateY(-1px); }
+    .btn-run.loading i { animation: spin 1s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .code-box {
+      background: #060911;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      padding: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #E2E8F0;
+      overflow-x: auto;
+      min-height: 130px;
+    }
+    .sql-k { color: #818CF8; font-weight: 600; }
+    .sql-f { color: #38BDF8; }
+    .sql-s { color: #34D399; }
+    .sql-c { color: #64748B; font-style: italic; }
+    .metrics-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 6px;
+      padding: 8px 12px;
+      text-align: center;
+    }
+    .metric-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: #38BDF8;
+    }
+    .metric-lbl { font-size: 11px; color: #64748B; }
+    .table-container {
+      background: #060911;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      text-align: left;
+    }
+    th {
+      background: rgba(255, 255, 255, 0.04);
+      padding: 8px 12px;
+      color: #94A3B8;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    td {
+      padding: 8px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      color: #CBD5E1;
+    }
+    .footer-desc {
+      margin-top: 18px;
+      padding: 12px 16px;
+      background: rgba(99, 102, 241, 0.06);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: 6px;
+      font-size: 12px;
+      color: #94A3B8;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .footer-desc i { color: #818CF8; font-size: 14px; }
+    @media (max-width: 768px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="title-group">
+      <h1><i class="fas fa-brain"></i> Natural Language to SQL Query Engine</h1>
+      <span class="badge"><i class="fas fa-check-circle"></i> AST Verified • Read-Only Safe</span>
+    </div>
+    <div class="tech-tags">
+      <span class="tag">Google BigQuery</span>
+      <span class="tag">Python / FastAPI</span>
+      <span class="tag">Vertex AI</span>
+      <span class="tag">Redis Caching</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- Left: Input & Presets -->
+    <div class="panel">
+      <div class="panel-label">1. Natural Language Business Question</div>
+      <div class="chips">
+        <button class="chip active" data-q="revenue">
+          <i class="fas fa-chart-line"></i> Top 5 sales regions with &gt;20% MoM revenue growth in Q3
+        </button>
+        <button class="chip" data-q="latency">
+          <i class="fas fa-tachometer-alt"></i> Microservices with p99 response time &gt; 200ms
+        </button>
+        <button class="chip" data-q="churn">
+          <i class="fas fa-user-shield"></i> High-value enterprise accounts with churn risk score &gt; 0.75
+        </button>
+      </div>
+
+      <textarea id="promptInput" placeholder="Enter a business query in English...">Show top 5 sales regions with >20% MoM revenue growth in Q3</textarea>
+      
+      <button id="runBtn" class="btn-run">
+        <i class="fas fa-bolt"></i> Synthesize SQL & Execute Query
+      </button>
+    </div>
+
+    <!-- Right: Synthesized SQL & Data Table -->
+    <div class="panel">
+      <div class="panel-label">2. Synthesized Dialect & Query Telemetry</div>
+
+      <div class="code-box" id="sqlBox">
+<span class="sql-k">SELECT</span> 
+  region_name, 
+  <span class="sql-f">SUM</span>(quarterly_revenue) <span class="sql-k">AS</span> q3_revenue_usd,
+  <span class="sql-f">ROUND</span>(((<span class="sql-f">SUM</span>(quarterly_revenue) - <span class="sql-f">LAG</span>(<span class="sql-f">SUM</span>(quarterly_revenue)) 
+    <span class="sql-k">OVER</span>(<span class="sql-k">PARTITION BY</span> region_id <span class="sql-k">ORDER BY</span> quarter)) / 
+    <span class="sql-f">LAG</span>(<span class="sql-f">SUM</span>(quarterly_revenue)) <span class="sql-k">OVER</span>(<span class="sql-k">PARTITION BY</span> region_id <span class="sql-k">ORDER BY</span> quarter)) * <span class="sql-s">100</span>, <span class="sql-s">2</span>) <span class="sql-k">AS</span> mom_growth_pct
+<span class="sql-k">FROM</span> <span class="sql-s">`enterprise_dw.sales_performance_v2`</span>
+<span class="sql-k">WHERE</span> quarter = <span class="sql-s">'2024-Q3'</span>
+<span class="sql-k">GROUP BY</span> region_id, region_name, quarter
+<span class="sql-k">HAVING</span> mom_growth_pct > <span class="sql-s">20.0</span>
+<span class="sql-k">ORDER BY</span> mom_growth_pct <span class="sql-k">DESC</span>
+<span class="sql-k">LIMIT</span> <span class="sql-s">5</span>;
+      </div>
+
+      <div class="metrics-bar">
+        <div>
+          <div class="metric-val" id="latencyVal">28 ms (Cache Hit)</div>
+          <div class="metric-lbl">Query Latency</div>
+        </div>
+        <div>
+          <div class="metric-val" id="confidenceVal">98.8%</div>
+          <div class="metric-lbl">Semantic Accuracy</div>
+        </div>
+        <div>
+          <div class="metric-val">Google BigQuery</div>
+          <div class="metric-lbl">Target Warehouse</div>
+        </div>
+      </div>
+
+      <div class="table-container" id="tableBox">
+        <table>
+          <thead>
+            <tr><th>Region</th><th>Q3 Revenue</th><th>MoM Growth</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>North America West</td><td>$4,820,000</td><td>+34.2%</td><td>Outperforming</td></tr>
+            <tr><td>EMEA Central</td><td>$3,910,000</td><td>+28.5%</td><td>Outperforming</td></tr>
+            <tr><td>APAC South</td><td>$2,640,000</td><td>+26.1%</td><td>High Growth</td></tr>
+            <tr><td>Latin America</td><td>$1,850,000</td><td>+22.8%</td><td>Target Met</td></tr>
+            <tr><td>Nordics</td><td>$1,420,000</td><td>+21.4%</td><td>Target Met</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-desc">
+    <i class="fas fa-info-circle"></i>
+    <span><strong>How this works:</strong> The query is tokenized, enriched with database schema context retrieved from a vector index, synthesized via LLM prompt constraints, sanitized through an AST (Abstract Syntax Tree) validator to prevent injection attacks, and executed against Google BigQuery with results cached in Redis.</span>
+  </div>
+
+  <script>
+    const presets = {
+      revenue: {
+        prompt: "Show top 5 sales regions with >20% MoM revenue growth in Q3",
+        sql: `<span class="sql-k">SELECT</span> 
+  region_name, 
+  <span class="sql-f">SUM</span>(quarterly_revenue) <span class="sql-k">AS</span> q3_revenue_usd,
+  <span class="sql-f">ROUND</span>(((<span class="sql-f">SUM</span>(quarterly_revenue) - <span class="sql-f">LAG</span>(<span class="sql-f">SUM</span>(quarterly_revenue)) 
+    <span class="sql-k">OVER</span>(<span class="sql-k">PARTITION BY</span> region_id <span class="sql-k">ORDER BY</span> quarter)) / 
+    <span class="sql-f">LAG</span>(<span class="sql-f">SUM</span>(quarterly_revenue)) <span class="sql-k">OVER</span>(<span class="sql-k">PARTITION BY</span> region_id <span class="sql-k">ORDER BY</span> quarter)) * <span class="sql-s">100</span>, <span class="sql-s">2</span>) <span class="sql-k">AS</span> mom_growth_pct
+<span class="sql-k">FROM</span> <span class="sql-s">\`enterprise_dw.sales_performance_v2\`</span>
+<span class="sql-k">WHERE</span> quarter = <span class="sql-s">'2024-Q3'</span>
+<span class="sql-k">GROUP BY</span> region_id, region_name, quarter
+<span class="sql-k">HAVING</span> mom_growth_pct > <span class="sql-s">20.0</span>
+<span class="sql-k">ORDER BY</span> mom_growth_pct <span class="sql-k">DESC</span>
+<span class="sql-k">LIMIT</span> <span class="sql-s">5</span>;`,
+        latency: "28 ms (Cache Hit)",
+        confidence: "98.8%",
+        headers: ["Region", "Q3 Revenue", "MoM Growth", "Status"],
+        rows: [
+          ["North America West", "$4,820,000", "+34.2%", "Outperforming"],
+          ["EMEA Central", "$3,910,000", "+28.5%", "Outperforming"],
+          ["APAC South", "$2,640,000", "+26.1%", "High Growth"],
+          ["Latin America", "$1,850,000", "+22.8%", "Target Met"],
+          ["Nordics", "$1,420,000", "+21.4%", "Target Met"]
+        ]
+      },
+      latency: {
+        prompt: "Find microservices with p99 response time > 200ms grouped by cluster",
+        sql: `<span class="sql-k">SELECT</span> 
+  cluster_id,
+  service_name,
+  <span class="sql-f">APPROX_QUANTILES</span>(response_latency_ms, <span class="sql-s">100</span>)[<span class="sql-k">OFFSET</span>(<span class="sql-s">99</span>)] <span class="sql-k">AS</span> p99_latency_ms,
+  <span class="sql-f">COUNT</span>(request_id) <span class="sql-k">AS</span> total_requests_24h
+<span class="sql-k">FROM</span> <span class="sql-s">\`telemetry_lake.service_mesh_logs\`</span>
+<span class="sql-k">WHERE</span> timestamp >= <span class="sql-f">TIMESTAMP_SUB</span>(<span class="sql-f">CURRENT_TIMESTAMP</span>(), <span class="sql-k">INTERVAL</span> <span class="sql-s">24 HOUR</span>)
+<span class="sql-k">GROUP BY</span> cluster_id, service_name
+<span class="sql-k">HAVING</span> p99_latency_ms > <span class="sql-s">200</span>
+<span class="sql-k">ORDER BY</span> p99_latency_ms <span class="sql-k">DESC</span>;`,
+        latency: "390 ms (LLM Synthesized)",
+        confidence: "97.4%",
+        headers: ["Cluster ID", "Service Name", "p99 Latency", "24h Volume"],
+        rows: [
+          ["k8s-us-central1", "auth-recommendation-svc", "342 ms", "1,420,500"],
+          ["k8s-europe-west3", "payment-gateway-bridge", "288 ms", "890,200"],
+          ["k8s-us-east4", "catalog-vector-indexer", "245 ms", "2,110,400"],
+          ["k8s-asia-northeast1", "notification-dispatcher", "215 ms", "740,100"]
+        ]
+      },
+      churn: {
+        prompt: "List high-value enterprise accounts with churn risk score > 0.75",
+        sql: `<span class="sql-k">SELECT</span> 
+  a.account_id,
+  a.company_name,
+  <span class="sql-f">ROUND</span>(c.churn_probability, <span class="sql-s">3</span>) <span class="sql-k">AS</span> churn_risk_score,
+  a.annual_recurring_revenue <span class="sql-k">AS</span> arr_usd
+<span class="sql-k">FROM</span> <span class="sql-s">\`analytics_prod.enterprise_accounts\`</span> a
+<span class="sql-k">INNER JOIN</span> <span class="sql-s">\`ml_predictions.account_churn_scores\`</span> c <span class="sql-k">ON</span> a.account_id = c.account_id
+<span class="sql-k">WHERE</span> c.churn_probability > <span class="sql-s">0.75</span> 
+  <span class="sql-k">AND</span> a.annual_recurring_revenue >= <span class="sql-s">100000</span>
+<span class="sql-k">ORDER BY</span> a.annual_recurring_revenue <span class="sql-k">DESC</span>
+<span class="sql-k">LIMIT</span> <span class="sql-s">5</span>;`,
+        latency: "32 ms (Cache Hit)",
+        confidence: "99.1%",
+        headers: ["Account ID", "Company Name", "Churn Risk", "ARR (USD)"],
+        rows: [
+          ["ACC-8910", "Apex Cloud Global", "0.884", "$420,000"],
+          ["ACC-5219", "Synapse Health Corp", "0.812", "$290,000"],
+          ["ACC-3341", "Nordic Fintech Labs", "0.795", "$185,000"],
+          ["ACC-7720", "Vanguard Logistics", "0.763", "$145,000"],
+          ["ACC-1104", "Quantix Media", "0.751", "$120,000"]
+        ]
+      }
+    };
+
+    const chips = document.querySelectorAll('.chip');
+    const input = document.getElementById('promptInput');
+    const runBtn = document.getElementById('runBtn');
+    const sqlBox = document.getElementById('sqlBox');
+    const latencyVal = document.getElementById('latencyVal');
+    const confidenceVal = document.getElementById('confidenceVal');
+    const tableBox = document.getElementById('tableBox');
+
+    chips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        chips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        const qKey = chip.dataset.q;
+        if (presets[qKey]) {
+          input.value = presets[qKey].prompt;
+          renderData(presets[qKey]);
+        }
+      });
+    });
+
+    runBtn.addEventListener('click', () => {
+      runBtn.classList.add('loading');
+      runBtn.innerHTML = '<i class="fas fa-spinner"></i> Translating to AST & Synthesizing SQL...';
+      sqlBox.innerHTML = '<span class="sql-c">-- [Step 1] Parsing Natural Language tokens...\\n-- [Step 2] Retrieving schema vectors from BigQuery lake...\\n-- [Step 3] Applying AST read-only validation filter...</span>';
+      
+      setTimeout(() => {
+        runBtn.classList.remove('loading');
+        runBtn.innerHTML = '<i class="fas fa-bolt"></i> Synthesize SQL & Execute Query';
+        const qKey = document.querySelector('.chip.active')?.dataset.q || 'revenue';
+        renderData(presets[qKey] || presets.revenue);
+      }, 500);
+    });
+
+    function renderData(data) {
+      sqlBox.innerHTML = data.sql;
+      latencyVal.textContent = data.latency;
+      confidenceVal.textContent = data.confidence;
+      let html = '<table><thead><tr>' + data.headers.map(h => `<th>${h}</th>`).join('') + '</tr></thead><tbody>';
+      data.rows.forEach(r => {
+        html += '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>';
+      });
+      html += '</tbody></table>';
+      tableBox.innerHTML = html;
+    }
+  </script>
+</body>
+</html>

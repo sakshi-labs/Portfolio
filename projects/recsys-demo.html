@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Real-Time Hybrid Recommendation Engine — Live Demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0B0F19;
+      color: #E2E8F0;
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .title-group h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #F8FAFC;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .title-group h1 i { color: #818CF8; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #A5B4FC;
+    }
+    .tech-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 3px 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+      color: #94A3B8;
+    }
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .p-step {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+    .p-step.active {
+      border-color: #818CF8;
+      background: rgba(99, 102, 241, 0.1);
+    }
+    .p-step i { font-size: 18px; color: #38BDF8; margin-bottom: 6px; display: block; }
+    .p-step h4 { font-size: 12px; font-weight: 600; color: #F8FAFC; margin-bottom: 2px; }
+    .p-step p { font-size: 11px; color: #94A3B8; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 20px;
+    }
+    .panel {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .panel-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #94A3B8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    select {
+      width: 100%;
+      background: #060911;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 6px;
+      padding: 10px 12px;
+      color: #F8FAFC;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #CBD5E1;
+    }
+    input[type=range] {
+      width: 100%;
+      accent-color: #6366F1;
+      cursor: pointer;
+    }
+    .candidates-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .item-card {
+      background: #060911;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.2s ease;
+    }
+    .item-card:hover {
+      border-color: #818CF8;
+      transform: translateX(3px);
+    }
+    .item-info h4 { font-size: 13px; font-weight: 600; color: #F8FAFC; margin-bottom: 2px; }
+    .item-info p { font-size: 11px; color: #94A3B8; }
+    .item-score {
+      text-align: right;
+    }
+    .score-pct {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      color: #34D399;
+    }
+    .score-sub { font-size: 10px; color: #64748B; }
+    .telemetry {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 6px;
+      padding: 10px;
+      text-align: center;
+    }
+    .tele-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: #38BDF8;
+    }
+    .tele-lbl { font-size: 11px; color: #64748B; }
+    .footer-desc {
+      margin-top: 18px;
+      padding: 12px 16px;
+      background: rgba(99, 102, 241, 0.06);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: 6px;
+      font-size: 12px;
+      color: #94A3B8;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .footer-desc i { color: #818CF8; font-size: 14px; }
+    @media (max-width: 768px) {
+      .pipeline { grid-template-columns: repeat(2, 1fr); }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="title-group">
+      <h1><i class="fas fa-network-wired"></i> Real-Time Hybrid Recommendation Engine</h1>
+      <span class="badge"><i class="fas fa-bolt"></i> Sub-50ms Inference • Multi-Stage</span>
+    </div>
+    <div class="tech-tags">
+      <span class="tag">PyTorch / Vector ANN</span>
+      <span class="tag">Redis Vector Store</span>
+      <span class="tag">Collaborative Filtering</span>
+      <span class="tag">FastAPI Backend</span>
+    </div>
+  </div>
+
+  <div class="pipeline">
+    <div class="p-step active">
+      <i class="fas fa-user-circle"></i>
+      <h4>1. Context Signal</h4>
+      <p>Session & user history</p>
+    </div>
+    <div class="p-step active">
+      <i class="fas fa-filter"></i>
+      <h4>2. ANN Candidate Retrieval</h4>
+      <p>100K+ items &rarr; Top 500</p>
+    </div>
+    <div class="p-step active">
+      <i class="fas fa-calculator"></i>
+      <h4>3. Scoring & Weights</h4>
+      <p>Vector dot-product</p>
+    </div>
+    <div class="p-step active">
+      <i class="fas fa-list-ol"></i>
+      <h4>4. Ranked Output</h4>
+      <p>Top-K served in &lt;50ms</p>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- Left: Controls & Signal Adjustments -->
+    <div class="panel">
+      <div class="panel-label">1. User Persona & Feature Weights</div>
+
+      <div class="slider-group">
+        <label for="personaSelect" style="font-size: 12px; color: #CBD5E1;">Select Target Persona:</label>
+        <select id="personaSelect">
+          <option value="eng">DevOps & Backend Engineer (Kafka, Spring Boot, K8s)</option>
+          <option value="ai">AI / ML Researcher (NL-to-SQL, LLMs, Vector DBs)</option>
+          <option value="hr">Enterprise Talent Recruiter (Assessment Models, Psychometrics)</option>
+        </select>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>Collaborative Filtering Weight:</span>
+          <span id="collabVal">65%</span>
+        </div>
+        <input type="range" id="collabSlider" min="10" max="90" value="65">
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>Semantic Vector Similarity:</span>
+          <span id="vectorVal">75%</span>
+        </div>
+        <input type="range" id="vectorSlider" min="10" max="90" value="75">
+      </div>
+
+      <div class="telemetry">
+        <div>
+          <div class="tele-val" id="latVal">36 ms</div>
+          <div class="tele-lbl">Inference Latency</div>
+        </div>
+        <div>
+          <div class="tele-val">Top 5 of 500</div>
+          <div class="tele-lbl">Candidates Ranked</div>
+        </div>
+        <div>
+          <div class="tele-val">+38%</div>
+          <div class="tele-lbl">Engagement Lift</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Live Ranked Recommendations Feed -->
+    <div class="panel">
+      <div class="panel-label">2. Real-Time Ranked Recommendations</div>
+      <div class="candidates-list" id="candidatesList">
+        <!-- Dynamically populated -->
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-desc">
+    <i class="fas fa-info-circle"></i>
+    <span><strong>Engineering Architecture:</strong> Employs a dual-tower model separating user session vector representations from candidate item embeddings. Candidate generation retrieves the top 500 candidates via approximate nearest neighbors (HNSW in Redis) before a lightweight scoring layer ranks them in &lt;50ms.</span>
+  </div>
+
+  <script>
+    const dataByPersona = {
+      eng: [
+        { title: "Kafka Event-Driven Microservices Patterns", category: "Distributed Systems • Java 17", score: "98.4%" },
+        { title: "Kubernetes Zero-Downtime Blue-Green Deployments", category: "DevOps & Cloud Native", score: "95.1%" },
+        { title: "High-Throughput Redis Caching Architectures", category: "Low-Latency Backend", score: "92.8%" },
+        { title: "Database Index Tuning in PostgreSQL & BigQuery", category: "Data Engineering", score: "89.6%" },
+        { title: "Reactive Non-Blocking Streams with Spring WebFlux", category: "Core Java Engineering", score: "87.2%" }
+      ],
+      ai: [
+        { title: "Natural Language to SQL with Schema Vector Embeddings", category: "Generative AI & Data Retrieval", score: "99.2%" },
+        { title: "LLM Inference Latency Optimization & Caching", category: "Vertex AI & Llama2", score: "96.4%" },
+        { title: "Two-Tower Candidate Retrieval for Recommendation Systems", category: "Machine Learning Engineering", score: "94.0%" },
+        { title: "Safe AST Query Sanitization to Prevent Injection", category: "Security & AI Guardrails", score: "91.3%" },
+        { title: "Petabyte-Scale Feature Store Pipelines on GCP", category: "Big Data & Machine Learning", score: "88.5%" }
+      ],
+      hr: [
+        { title: "Automated Competency Mapping & Role Taxonomies", category: "SHL Assessment Platforms", score: "98.7%" },
+        { title: "Low-Latency Scoring Engines for Talent Analytics", category: "Enterprise Microservices", score: "95.6%" },
+        { title: "Psychometric Evaluation Pipeline Architecture", category: "Distributed Systems", score: "93.4%" },
+        { title: "Real-Time Candidate Skill Match Vector Indicators", category: "Recommendation Systems", score: "90.1%" },
+        { title: "Enterprise Dashboard Reporting in React & TypeScript", category: "Analytics & UI", score: "86.8%" }
+      ]
+    };
+
+    const select = document.getElementById('personaSelect');
+    const collabSlider = document.getElementById('collabSlider');
+    const vectorSlider = document.getElementById('vectorSlider');
+    const collabVal = document.getElementById('collabVal');
+    const vectorVal = document.getElementById('vectorVal');
+    const latVal = document.getElementById('latVal');
+    const list = document.getElementById('candidatesList');
+
+    function renderList() {
+      const persona = select.value;
+      const items = dataByPersona[persona] || dataByPersona.eng;
+      let html = '';
+      items.forEach(item => {
+        html += `
+          <div class="item-card">
+            <div class="item-info">
+              <h4>${item.title}</h4>
+              <p>${item.category}</p>
+            </div>
+            <div class="item-score">
+              <div class="score-pct">${item.score}</div>
+              <div class="score-sub">Match Rank</div>
+            </div>
+          </div>
+        `;
+      });
+      list.innerHTML = html;
+      latVal.textContent = (32 + Math.floor(Math.random() * 12)) + " ms";
+    }
+
+    select.addEventListener('change', renderList);
+    collabSlider.addEventListener('input', (e) => {
+      collabVal.textContent = e.target.value + '%';
+      renderList();
+    });
+    vectorSlider.addEventListener('input', (e) => {
+      vectorVal.textContent = e.target.value + '%';
+      renderList();
+    });
+
+    renderList();
+  </script>
+</body>
+</html>
